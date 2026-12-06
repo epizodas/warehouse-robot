@@ -1,0 +1,15 @@
+# Webots per-user files (window layout, viewpoint, thumbnails)
+worlds/.*.wbproj
+worlds/.*.jpg
+protos/.*.cache
+*.wbproj
+
+# Python
+__pycache__/
+*.pyc
+
+# editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store

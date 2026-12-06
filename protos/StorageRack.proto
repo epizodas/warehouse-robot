@@ -1,0 +1,81 @@
+#VRML_SIM R2025a utf8
+# Nejudantis sandėlio stelažas su lentyna; x – gylis, y – ilgis, pradžia – centras ant grindų.
+# template language: javascript
+
+PROTO StorageRack [
+  field SFVec3f    translation 0 0 0
+  field SFRotation rotation    0 0 1 0
+  field SFString   name        "rack"
+  field SFInt32    bays        7
+  field SFFloat    bayWidth    0.75
+  field SFFloat    depth       0.34
+  field SFFloat    shelfHeight 0.42
+  field SFFloat    height      0.95
+  field SFColor    postColor   0.15 0.3 0.65
+  field SFColor    beamColor   0.95 0.5 0.1
+]
+{
+  %<
+    const n = fields.bays.value;
+    const w = fields.bayWidth.value;
+    const d = fields.depth.value;
+    const h = fields.height.value;
+    const sh = fields.shelfHeight.value;
+    const length = n * w;
+    const post = 0.04;
+    let posts = [];
+    for (let k = 0; k <= n; ++k)
+      for (const sx of [-1, 1])
+        posts.push([sx * (d / 2 - post / 2), -length / 2 + k * w]);
+  >%
+  Solid {
+    translation IS translation
+    rotation IS rotation
+    name IS name
+    model "storage rack"
+    children [
+      DEF SHELF Pose {
+        translation 0 0 %<= sh - 0.015 >%
+        children [
+          Shape {
+            appearance PBRAppearance { baseColor IS beamColor roughness 0.6 metalness 0.3 }
+            geometry Box { size %<= d >% %<= length >% 0.03 }
+          }
+        ]
+      }
+      %< for (const sx of [-1, 1]) { >%
+      Pose {
+        translation %<= sx * (d / 2 - post / 2) >% 0 %<= h - 0.03 >%
+        children [
+          Shape {
+            appearance PBRAppearance { baseColor IS beamColor roughness 0.6 metalness 0.3 }
+            geometry Box { size %<= post >% %<= length >% 0.06 }
+          }
+        ]
+      }
+      %< } >%
+      %< for (const [px, py] of posts) { >%
+      Pose {
+        translation %<= px >% %<= py >% %<= h / 2 >%
+        children [
+          Shape {
+            appearance PBRAppearance { baseColor IS postColor roughness 0.5 metalness 0.5 }
+            geometry Box { size %<= post >% %<= post >% %<= h >% }
+          }
+        ]
+      }
+      %< } >%
+    ]
+    boundingObject Group {
+      children [
+        USE SHELF
+        %< for (const [px, py] of posts) { >%
+        Pose {
+          translation %<= px >% %<= py >% %<= h / 2 >%
+          children [ Box { size %<= post >% %<= post >% %<= h >% } ]
+        }
+        %< } >%
+      ]
+    }
+  }
+}
